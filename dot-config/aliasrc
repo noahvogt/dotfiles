@@ -31,6 +31,7 @@ alias mu='mupdf'
 alias nb='newsboat'
 alias mutt='neomutt'
 alias ne='neomutt'
+alias faf='fastfetch'
 
 # copy and paste
 alias copy="wl-copy"
