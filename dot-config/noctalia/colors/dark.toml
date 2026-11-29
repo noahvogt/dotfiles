@@ -1,0 +1,21 @@
+# widget colors of the waybar dark theme (dot-config/waybar/dark.css).
+# toggle-theme.sh copies this file or light.toml to ../colors.toml, which
+# noctalia loads together with config.toml
+
+[widget.clock]
+color = "#7aa2f7"
+
+[widget.network]
+color = "#9ece6a"
+
+[widget.bluetooth]
+color = "#bb9af7"
+
+[widget.volume]
+color = "#f7768e"
+
+[widget.brightness]
+color = "#e0af68"
+
+[widget.battery]
+color = "#33ccff"

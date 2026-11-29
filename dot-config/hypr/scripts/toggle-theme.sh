@@ -5,6 +5,7 @@
 # Set this to where Waybar reads its config files
 WAYBAR_DIR="$HOME/.config/waybar"
 SWAYNC_DIR="$HOME/.config/swaync"
+NOCTALIA_DIR="$HOME/.config/noctalia"
 KITTY_DIR="$HOME/.config/kitty"
 
 CURRENT_SCHEME=$(gsettings get org.gnome.desktop.interface color-scheme)
@@ -21,6 +22,8 @@ gsettings set org.gnome.desktop.interface color-scheme "'prefer-$mode'"
 # Copy the selected theme to theme.css
 cp "$WAYBAR_DIR/$mode.css" "$WAYBAR_DIR/theme.css"
 cp "$SWAYNC_DIR/$mode.css" "$SWAYNC_DIR/theme.css"
+# noctalia hot-reloads its config, so the widget colors need no signal
+cp "$NOCTALIA_DIR/colors/$mode.toml" "$NOCTALIA_DIR/colors.toml"
 ln -sf "${mode}_theme.conf" "$KITTY_DIR/theme.conf"
 
 # Sends signals to these processes to speed up the theme switch
