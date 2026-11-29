@@ -27,4 +27,6 @@ ln -sf "${mode}_theme.conf" "$KITTY_DIR/theme.conf"
 killall -SIGUSR2 waybar 2>/dev/null
 killall -SIGUSR1 nvim 2>/dev/null
 pkill -USR1 kitty
-swaync-client -rs
+swaync-client -rs 2>/dev/null
+# noctalia keeps its own mode, so set it too when it is the running shell
+pgrep -x noctalia >/dev/null && noctalia msg theme-mode-set "$mode"

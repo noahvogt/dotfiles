@@ -1,0 +1,105 @@
+#!/bin/sh
+
+# Starts or switches the desktop shell layer of the hyprland session:
+#   classic   waybar + swaync + awww-daemon (the default)
+#   noctalia  noctalia, which brings its own bar, notifications and wallpaper
+# The choice is remembered across sessions in $XDG_STATE_HOME/desktop-shell.
+# Only one of them may run at a time, since swaync and noctalia both want to own
+# the org.freedesktop.Notifications dbus name.
+
+state_file="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-shell"
+
+usage() {
+    echo "usage: desktop-shell start|toggle|status" >&2
+    exit 1
+}
+
+current_shell() {
+    shell=$(cat "$state_file" 2>/dev/null)
+    case "$shell" in
+        noctalia) command -v noctalia >/dev/null 2>&1 && echo noctalia || echo classic ;;
+        *) echo classic ;;
+    esac
+}
+
+# kills the given processes and waits until they are gone, so the next shell
+# can take over their dbus names and layer surfaces
+stop_processes() {
+    for proc in "$@"; do
+        pkill -x "$proc" 2>/dev/null
+    done
+    for _ in $(seq 20); do
+        running=
+        for proc in "$@"; do
+            pgrep -x "$proc" >/dev/null && running=1
+        done
+        [ -z "$running" ] && return 0
+        sleep 0.1
+    done
+    for proc in "$@"; do
+        pkill -KILL -x "$proc" 2>/dev/null
+    done
+}
+
+spawn() {
+    setsid -f "$@" >/dev/null 2>&1
+}
+
+# the processes making up each shell, also their start commands
+shell_processes() {
+    case "$1" in
+        noctalia) echo noctalia ;;
+        classic) echo awww-daemon waybar swaync ;;
+    esac
+}
+
+start_shell() {
+    for proc in $(shell_processes "$1"); do
+        spawn "$proc"
+    done
+}
+
+stop_shell() {
+    # shellcheck disable=SC2046 # word splitting of the process list is wanted
+    stop_processes $(shell_processes "$1")
+}
+
+case "$1" in
+    start)
+        start_shell "$(current_shell)"
+        ;;
+    toggle)
+        old=$(current_shell)
+        if [ "$old" = classic ]; then
+            if ! command -v noctalia >/dev/null 2>&1; then
+                notify-send "Desktop shell" "noctalia is not installed"
+                exit 1
+            fi
+            new=noctalia
+        else
+            new=classic
+        fi
+        stop_shell "$old"
+        mkdir -p "$(dirname "$state_file")"
+        echo "$new" >"$state_file"
+        start_shell "$new"
+        # give the new notification daemon a moment to claim its dbus name
+        sleep 1
+        failed=
+        for proc in $(shell_processes "$new"); do
+            pgrep -x "$proc" >/dev/null || failed="$failed $proc"
+        done
+        if [ -n "$failed" ]; then
+            notify-send -u critical "Desktop shell" \
+                "Switched to $new, but failed to start:$failed (run it in a terminal to see why)"
+        else
+            notify-send "Desktop shell" "Switched to $new"
+        fi
+        ;;
+    status)
+        current_shell
+        ;;
+    *)
+        usage
+        ;;
+esac

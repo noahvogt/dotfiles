@@ -215,6 +215,7 @@ hl.bind(mainMod .. " + " .. "O", hl.dsp.exec_cmd("open-stream"))
 
 -- bind = $mainMod, J, layoutmsg, togglesplit # dwindle
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "T", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-theme.sh"))
+hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "B", hl.dsp.exec_cmd("desktop-shell toggle"))
 
 -- Screenshots
 hl.bind("Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh area"))
@@ -430,11 +431,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("systemctl --user start hyprland-session.target")
-    hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
+    hl.exec_cmd("desktop-shell start") -- waybar + swaync + awww, or noctalia
     hl.exec_cmd("syncthing serve --no-browser")
-    hl.exec_cmd("systembus-notify") -- forwards earlyoom kill and smartd warnings to swaync
+    hl.exec_cmd("systembus-notify") -- forwards earlyoom kill and smartd warnings to the notification daemon
     hl.exec_cmd("hypridle")
     hl.exec_cmd("xwaylandvideobridge")
     hl.exec_cmd("wlsunset -l 47 -L 8") -- 47 N, 8 E (Switzerland coordinates)
