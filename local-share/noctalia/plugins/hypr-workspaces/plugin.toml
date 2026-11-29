@@ -15,3 +15,23 @@ description = "Hyprland workspace switcher with one dot per window."
 [[widget]]
 id = "workspaces"
 entry = "workspaces.luau"
+
+  # colors of the hyprland/workspaces module in the waybar dark theme; the
+  # light/dark variants are set in dot-config/noctalia/colors/*.toml
+  [[widget.setting]]
+  key = "active_color"
+  type = "color"
+  label_key = "settings.active_color.label"
+  default = "#33ccff"
+
+  [[widget.setting]]
+  key = "occupied_color"
+  type = "color"
+  label_key = "settings.occupied_color.label"
+  default = "#bb9af7"
+
+  [[widget.setting]]
+  key = "empty_color"
+  type = "color"
+  label_key = "settings.empty_color.label"
+  default = "#565f89"

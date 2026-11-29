@@ -12,6 +12,18 @@ enabled = ["noah/hypr-workspaces"]
 sync_color_scheme = false
 
 [bar.main]
+# shaped like the waybar setup (dot-config/waybar): a floating rounded bar
+# 10px from the top and 20px from the sides, slightly translucent, with every
+# widget in its own rounded capsule and the waybar font
+margin_edge = 10
+margin_ends = 20
+radius = 10
+background_opacity = 0.8
+capsule = true
+capsule_radius = 8.0
+capsule_padding = 8
+widget_spacing = 4
+font_family = "JetBrainsMono Nerd Font"
 # the default layout, with the workspace widget swapped for the plugin that
 # shows one dot per window like the waybar setup, and launcher and wallpaper
 # moved from the left to the right next to the control center. no media widget,

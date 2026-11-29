@@ -45,6 +45,19 @@ local function focusWorkspace(target)
   end)
 end
 
+-- a color at 20% alpha, for hex values as well as palette roles
+local function faint(color)
+  -- settings read nil while noctalia has reloaded the script but not yet the
+  -- manifest declaring them
+  if type(color) ~= "string" then
+    return nil
+  end
+  if string.match(color, "^#%x%x%x%x%x%x$") then
+    return color .. "33"
+  end
+  return color .. "/0.2"
+end
+
 local function render()
   local output = barWidget.outputName()
   local active = (output and activeByMonitor[output]) or activeByMonitor[focusedMonitor]
@@ -60,25 +73,37 @@ local function render()
   end
   table.sort(ids)
 
+  local activeColor = noctalia.getConfig("active_color")
+  local occupiedColor = noctalia.getConfig("occupied_color")
+  local emptyColor = noctalia.getConfig("empty_color")
+
+  -- styled like the waybar module: colored label, the active workspace with a
+  -- faint background in its color and an underline
   local items = {}
   for _, id in ids do
     local ws = workspaces[id]
     local count = if ws then ws.windows else 0
     local isActive = id == active
-    local color = if isActive then "on_primary" elseif count > 0 then "on_surface" else "on_surface/0.5"
+    local color = if isActive then activeColor elseif count > 0 then occupiedColor else emptyColor
     table.insert(
       items,
-      ui.row({
+      ui.column({
         key = `ws-{id}`,
-        fill = if isActive then "primary" else nil,
+        fill = if isActive then faint(activeColor) else nil,
         radius = 6,
         paddingH = PADDING_H,
-        align = "center",
+        justify = "center",
         onClick = function()
           focusWorkspace(tostring(id))
         end,
       }, {
-        ui.label({ text = tostring(id) .. string.rep(DOT, count), color = color, fontFamily = FONT }),
+        ui.label({
+          text = tostring(id) .. string.rep(DOT, count),
+          color = color,
+          fontFamily = FONT,
+          textAlign = "center",
+        }),
+        ui.box({ height = 2, radius = 1, fill = if isActive then activeColor else nil }),
       })
     )
   end
@@ -156,6 +181,10 @@ function onScroll(axis, steps, startsGesture)
     return
   end
   focusWorkspace(if steps < 0 then "e+1" else "e-1")
+end
+
+function onConfigChanged()
+  render()
 end
 
 function update()

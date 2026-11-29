@@ -19,3 +19,8 @@ color = "#e0af68"
 
 [widget.battery]
 color = "#33ccff"
+
+[widget.hypr-workspaces]
+active_color = "#33ccff"
+occupied_color = "#bb9af7"
+empty_color = "#565f89"

@@ -1,0 +1,7 @@
+{
+  "settings": {
+    "active_color": { "label": "Active workspace color" },
+    "occupied_color": { "label": "Occupied workspace color" },
+    "empty_color": { "label": "Empty workspace color" }
+  }
+}
