@@ -1,0 +1,17 @@
+# Names of the active NetworkManager VPN and wireguard connections, always
+# shown like the custom/vpn module of the waybar setup. Hidden while no VPN is
+# up; a click opens fuzzel-vpn to pick or disconnect one.
+
+id = "noah/vpn-status"
+name = "VPN Status"
+version = "1.0.0"
+# 24 = argument-array form of noctalia.runAsync
+plugin_api = 24
+author = "noah"
+license = "MIT"
+icon = "shield-lock"
+description = "Shows the names of the active NetworkManager VPNs."
+
+[[widget]]
+id = "vpn"
+entry = "vpn.luau"

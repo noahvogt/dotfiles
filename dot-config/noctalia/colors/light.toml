@@ -5,6 +5,9 @@
 [widget.clock]
 color = "#1e66f5"
 
+[widget.vpn]
+color = "#8839ef"
+
 [widget.network]
 color = "#40a02b"
 

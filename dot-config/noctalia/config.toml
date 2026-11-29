@@ -4,7 +4,7 @@
 
 [plugins]
 # local plugins from ~/.local/share/noctalia/plugins (local-share in dotfiles)
-enabled = ["noah/hypr-workspaces"]
+enabled = ["noah/hypr-workspaces", "noah/vpn-status"]
 
 [theme]
 # toggle-theme.sh owns the gtk color-scheme and sets noctalia's mode from it.
@@ -29,10 +29,19 @@ font_family = "JetBrainsMono Nerd Font"
 # moved from the left to the right next to the control center. no media widget,
 # it overlapped the centered clock
 start = ["hypr-workspaces"]
-end = ["tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "launcher", "wallpaper", "control-center", "session"]
+end = ["tray", "notifications", "clipboard", "vpn", "network", "bluetooth", "volume", "brightness", "battery", "launcher", "wallpaper", "control-center", "session"]
 
 [widget.hypr-workspaces]
 type = "noah/hypr-workspaces:workspaces"
+
+[widget.vpn]
+type = "noah/vpn-status:vpn"
+
+[widget.network]
+# only the up/down glyph, the interface name or SSID shows on hover. vpns are
+# left to the vpn widget
+peek = true
+vpn_status = "hidden"
 
 [osd.kinds]
 # no popup with the track name every time a new song starts
