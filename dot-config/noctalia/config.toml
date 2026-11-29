@@ -8,8 +8,10 @@ enabled = ["noah/hypr-workspaces"]
 
 [bar.main]
 # the default layout, with the workspace widget swapped for the plugin that
-# shows one dot per window like the waybar setup
-start = ["launcher", "wallpaper", "hypr-workspaces"]
+# shows one dot per window like the waybar setup, and launcher and wallpaper
+# moved from the left to the right next to the control center
+start = ["hypr-workspaces"]
+end = ["media", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "launcher", "wallpaper", "control-center", "session"]
 
 [widget.hypr-workspaces]
 type = "noah/hypr-workspaces:workspaces"
