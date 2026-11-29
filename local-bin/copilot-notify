@@ -8,7 +8,7 @@ notify_focus() {
     local action="$1"
     local win_addr="$2"
     [ -n "$action" ] || return 0
-    [ "$action" = "f" ] && [ -n "$win_addr" ] && hyprctl dispatch focuswindow address:"$win_addr" >/dev/null 2>&1 || true
+    [ "$action" = "f" ] && [ -n "$win_addr" ] && hyprctl dispatch "hl.dsp.focus({ window = \"address:$win_addr\" })" >/dev/null 2>&1 || true
 }
 
 notify_action_required() {

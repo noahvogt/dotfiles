@@ -45,11 +45,11 @@ handle_gemini() {
 
     if [ "$current" = "action" ] && [ "$last_state" != "action" ]; then
         action=$(notify-send "Gemini (WS $ws)" "Action Required: ✋" --action="f=Focus" -u critical -a "Gemini")
-        [ "$action" = "f" ] && hyprctl dispatch focuswindow address:"$addr"
+        [ "$action" = "f" ] && hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"
 
     elif [ "$current" = "ready" ] && [ "$last_state" = "working" ]; then
         action=$(notify-send "Gemini (WS $ws)" "Task Finished ◇" --action="f=Focus" -u normal -a "Gemini")
-        [ "$action" = "f" ] && hyprctl dispatch focuswindow address:"$addr"
+        [ "$action" = "f" ] && hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"
     fi
 
     sed -i "/$addr/d" "$STATE_FILE"

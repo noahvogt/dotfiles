@@ -204,7 +204,7 @@ hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "D", hl.dsp.exec_cmd("fuzzel-rem
 hl.bind(mainMod .. " + " .. "Return", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + " .. "Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "Q", hl.dsp.exec_cmd("killall Hyprland"))
-hl.bind(mainMod .. " + " .. "M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
+hl.bind(mainMod .. " + " .. "M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "F", hl.dsp.window.float())
 hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pseudo())
@@ -298,10 +298,10 @@ hl.bind(mainMod .. " + " .. "mouse:273", hl.dsp.window.resize(), { mouse = true 
 hl.bind(mainMod .. " + " .. "R", hl.dsp.submap("resize"))
 
 hl.define_submap("resize", function()
-    hl.bind("right", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 10 0"), { repeating = true })
-    hl.bind("left", hl.dsp.exec_cmd("hyprctl dispatch resizeactive -10 0"), { repeating = true })
-    hl.bind("up", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 -10"), { repeating = true })
-    hl.bind("down", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 10"), { repeating = true })
+    hl.bind("right", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
+    hl.bind("left", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
+    hl.bind("up", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
+    hl.bind("down", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
     hl.bind("escape", hl.dsp.submap("reset"))
 end)
 
