@@ -10,6 +10,10 @@
 local ALWAYS_SHOWN = 10
 local DOT = "·"
 local POLL_MS = 5000
+-- same font and padding as the waybar module: in a monospace font every dot
+-- gets a full cell, in the proportional bar font they are squeezed together
+local FONT = "JetBrainsMono Nerd Font"
+local PADDING_H = 10
 
 -- socket2 events that cannot change workspaces, window counts or focus
 local IGNORED_EVENTS = {
@@ -68,13 +72,13 @@ local function render()
         key = `ws-{id}`,
         fill = if isActive then "primary" else nil,
         radius = 6,
-        paddingH = 6,
+        paddingH = PADDING_H,
         align = "center",
         onClick = function()
           focusWorkspace(tostring(id))
         end,
       }, {
-        ui.label({ text = tostring(id) .. string.rep(DOT, count), color = color }),
+        ui.label({ text = tostring(id) .. string.rep(DOT, count), color = color, fontFamily = FONT }),
       })
     )
   end
