@@ -5,7 +5,10 @@
 #   noctalia  noctalia, which brings its own bar, notifications and wallpaper
 # The choice is remembered across sessions in $XDG_STATE_HOME/desktop-shell.
 # Only one of them may run at a time, since swaync and noctalia both want to own
-# the org.freedesktop.Notifications dbus name.
+# the org.freedesktop.Notifications dbus name. swaync is also dbus-activatable
+# (swaync.service), so any notification sent while noctalia is down would start
+# it behind noctalia's back. It is therefore masked for the runtime of the
+# session whenever noctalia is the shell.
 
 state_file="${XDG_STATE_HOME:-$HOME/.local/state}/desktop-shell"
 
@@ -41,8 +44,10 @@ stop_processes() {
     done
 }
 
+# fd 9 is the toggle lock, which the long-running shell processes must not
+# inherit, or they would hold it forever
 spawn() {
-    setsid -f "$@" >/dev/null 2>&1
+    setsid -f "$@" >/dev/null 2>&1 9>&-
 }
 
 # the processes making up each shell, also their start commands
@@ -53,13 +58,44 @@ shell_processes() {
     esac
 }
 
-start_shell() {
-    for proc in $(shell_processes "$1"); do
-        spawn "$proc"
+# light or dark, as set by toggle-theme.sh
+theme_mode() {
+    if [ "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-light'" ]; then
+        echo light
+    else
+        echo dark
+    fi
+}
+
+# noctalia starts in the mode it saved last, so hand it the current one once its
+# ipc is up (it does not touch the gtk color-scheme, see sync_color_scheme in
+# its config.toml)
+sync_noctalia_theme() {
+    for _ in $(seq 50); do
+        noctalia msg theme-mode-set "$1" >/dev/null 2>&1 && return 0
+        sleep 0.1
     done
 }
 
+start_shell() {
+    case "$1" in
+        noctalia)
+            systemctl --user mask --runtime --quiet swaync.service
+            spawn noctalia
+            sync_noctalia_theme "$(theme_mode)"
+            ;;
+        classic)
+            systemctl --user unmask --runtime --quiet swaync.service
+            for proc in $(shell_processes classic); do
+                spawn "$proc"
+            done
+            ;;
+    esac
+}
+
 stop_shell() {
+    # mask before swaync goes away, so nothing dbus-activates it again
+    [ "$1" = classic ] && systemctl --user mask --runtime --quiet swaync.service
     # shellcheck disable=SC2046 # word splitting of the process list is wanted
     stop_processes $(shell_processes "$1")
 }
@@ -69,6 +105,10 @@ case "$1" in
         start_shell "$(current_shell)"
         ;;
     toggle)
+        # a second toggle while one is running would kill the shell that is
+        # just starting, so ignore it
+        exec 9>"${XDG_RUNTIME_DIR:-/tmp}/desktop-shell.lock"
+        flock -n 9 || exit 0
         old=$(current_shell)
         if [ "$old" = classic ]; then
             if ! command -v noctalia >/dev/null 2>&1; then

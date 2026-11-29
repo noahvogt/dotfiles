@@ -6,6 +6,11 @@
 # local plugins from ~/.local/share/noctalia/plugins (local-share in dotfiles)
 enabled = ["noah/hypr-workspaces"]
 
+[theme]
+# toggle-theme.sh owns the gtk color-scheme and sets noctalia's mode from it.
+# with syncing on, noctalia would push its last saved mode to gtk on startup
+sync_color_scheme = false
+
 [bar.main]
 # the default layout, with the workspace widget swapped for the plugin that
 # shows one dot per window like the waybar setup, and launcher and wallpaper
