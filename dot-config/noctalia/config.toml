@@ -33,3 +33,7 @@ end = ["tray", "notifications", "clipboard", "network", "bluetooth", "volume", "
 
 [widget.hypr-workspaces]
 type = "noah/hypr-workspaces:workspaces"
+
+[osd.kinds]
+# no popup with the track name every time a new song starts
+media = false
