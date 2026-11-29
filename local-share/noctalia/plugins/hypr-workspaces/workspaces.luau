@@ -1,0 +1,160 @@
+--!nonstrict
+-- Hyprland workspace switcher like the hyprland/workspaces module of the waybar
+-- setup: workspaces 1 to 10 are always shown, higher ones while they exist, on
+-- every monitor. Each label is the workspace id followed by one dot per window.
+-- A click focuses that workspace, the mouse wheel steps through the open ones.
+--
+-- State comes from `hyprctl -j workspaces` / `hyprctl -j monitors`, refreshed
+-- on hyprland socket2 events and, as a fallback, every few seconds.
+
+local ALWAYS_SHOWN = 10
+local DOT = "·"
+local POLL_MS = 5000
+
+-- socket2 events that cannot change workspaces, window counts or focus
+local IGNORED_EVENTS = {
+  activewindow = true,
+  activewindowv2 = true,
+  windowtitle = true,
+  windowtitlev2 = true,
+  activelayout = true,
+  submap = true,
+  screencast = true,
+  bell = true,
+}
+
+local workspaces = {} -- id -> { windows = n }
+local activeByMonitor = {} -- monitor name -> active workspace id
+local focusedMonitor = nil
+local refreshing = false
+local refreshAgain = false
+
+-- target is a hyprland workspace selector such as "3" or "e+1"
+local function focusWorkspace(target)
+  -- hyprland with a lua config only accepts lua dispatchers, fall back to the
+  -- classic syntax for a hyprland.conf setup
+  local luaDispatch = 'hl.dsp.focus({ workspace = "' .. target .. '" })'
+  noctalia.runAsync({ "hyprctl", "dispatch", luaDispatch }, function(result)
+    if result.exitCode ~= 0 or not string.find(result.stdout, "^ok") then
+      noctalia.runAsync({ "hyprctl", "dispatch", "workspace", target })
+    end
+  end)
+end
+
+local function render()
+  local output = barWidget.outputName()
+  local active = (output and activeByMonitor[output]) or activeByMonitor[focusedMonitor]
+
+  local ids = {}
+  for id = 1, ALWAYS_SHOWN do
+    table.insert(ids, id)
+  end
+  for id in workspaces do
+    if id > ALWAYS_SHOWN then
+      table.insert(ids, id)
+    end
+  end
+  table.sort(ids)
+
+  local items = {}
+  for _, id in ids do
+    local ws = workspaces[id]
+    local count = if ws then ws.windows else 0
+    local isActive = id == active
+    local color = if isActive then "on_primary" elseif count > 0 then "on_surface" else "on_surface/0.5"
+    table.insert(
+      items,
+      ui.row({
+        key = `ws-{id}`,
+        fill = if isActive then "primary" else nil,
+        radius = 6,
+        paddingH = 6,
+        align = "center",
+        onClick = function()
+          focusWorkspace(tostring(id))
+        end,
+      }, {
+        ui.label({ text = tostring(id) .. string.rep(DOT, count), color = color }),
+      })
+    )
+  end
+
+  local container = if barWidget.isVertical() then ui.column else ui.row
+  barWidget.render(container({ gap = 2, align = "center" }, items))
+end
+
+local function apply(workspacesJson, monitorsJson)
+  local wsList, wsErr = noctalia.json.decode(workspacesJson)
+  local monList, monErr = noctalia.json.decode(monitorsJson)
+  if wsList == nil or monList == nil then
+    noctalia.log(`hyprctl output not parsable: {wsErr or monErr}`)
+    return
+  end
+
+  workspaces = {}
+  for _, ws in wsList do
+    -- special workspaces (scratchpads) have negative ids
+    if ws.id > 0 then
+      workspaces[ws.id] = { windows = ws.windows }
+    end
+  end
+
+  activeByMonitor = {}
+  for _, mon in monList do
+    activeByMonitor[mon.name] = mon.activeWorkspace.id
+    if mon.focused then
+      focusedMonitor = mon.name
+    end
+  end
+end
+
+local function refresh()
+  -- coalesce bursts of events into at most one extra query round
+  if refreshing then
+    refreshAgain = true
+    return
+  end
+  refreshing = true
+  noctalia.runAsync({ "hyprctl", "-j", "workspaces" }, function(wsResult)
+    noctalia.runAsync({ "hyprctl", "-j", "monitors" }, function(monResult)
+      refreshing = false
+      if wsResult.exitCode == 0 and monResult.exitCode == 0 then
+        apply(wsResult.stdout, monResult.stdout)
+        render()
+      else
+        noctalia.log(`hyprctl failed: {wsResult.stderr}{monResult.stderr}`)
+      end
+      if refreshAgain then
+        refreshAgain = false
+        refresh()
+      end
+    end)
+  end)
+end
+
+-- hyprland sends no initial snapshot and nothing after a reset, so every
+-- relevant event (and the reset itself) triggers a fresh query
+local subscription = noctalia.compositor.subscribe({}, function(event, _data)
+  if not IGNORED_EVENTS[event] then
+    refresh()
+  end
+end)
+if subscription == nil then
+  noctalia.log(`no event stream on {noctalia.compositor.name()}, polling only`)
+end
+
+render()
+refresh()
+
+-- same direction as the waybar module: wheel up goes to the next workspace
+function onScroll(axis, steps, startsGesture)
+  if axis ~= "vertical" or not startsGesture then
+    return
+  end
+  focusWorkspace(if steps < 0 then "e+1" else "e-1")
+end
+
+function update()
+  noctalia.setUpdateInterval(POLL_MS)
+  refresh()
+end

@@ -1,0 +1,17 @@
+# Workspace switcher for Hyprland that shows one dot per window after the
+# workspace number ("1··"), like the hyprland/workspaces module of the waybar
+# setup. The built-in noctalia workspaces widget has no window count.
+
+id = "noah/hypr-workspaces"
+name = "Hyprland Workspaces"
+version = "1.0.0"
+# 54 = noctalia.compositor.subscribe, first shipped in noctalia 5.6.0
+plugin_api = 54
+author = "noah"
+license = "MIT"
+icon = "layout-grid"
+description = "Hyprland workspace switcher with one dot per window."
+
+[[widget]]
+id = "workspaces"
+entry = "workspaces.luau"

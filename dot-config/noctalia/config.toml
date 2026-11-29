@@ -1,0 +1,15 @@
+# noctalia v5 config, merged over the built-in defaults (see example.toml in
+# the noctalia repo). Changes made in the settings GUI go to
+# ~/.local/state/noctalia/settings.toml and win over this file.
+
+[plugins]
+# local plugins from ~/.local/share/noctalia/plugins (local-share in dotfiles)
+enabled = ["noah/hypr-workspaces"]
+
+[bar.main]
+# the default layout, with the workspace widget swapped for the plugin that
+# shows one dot per window like the waybar setup
+start = ["launcher", "wallpaper", "hypr-workspaces"]
+
+[widget.hypr-workspaces]
+type = "noah/hypr-workspaces:workspaces"
