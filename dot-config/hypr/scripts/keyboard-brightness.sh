@@ -7,6 +7,12 @@ brightnessctl -d "$device" set "$1"
 
 PERCENT=$(brightnessctl -m -d "$device" | awk -F, '{print $4}' | tr -d '%')
 
+# noctalia has an osd for this, but does not notice changes made by brightnessctl
+if pgrep -x noctalia >/dev/null; then
+    noctalia msg keyboard-backlight-osd "$PERCENT" >/dev/null
+    exit 0
+fi
+
 notify-send -i keyboard-brightness-symbolic \
     -h int:transient:1 \
     -h int:SWAYNC_BYPASS_DND:1 \

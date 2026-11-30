@@ -4,6 +4,9 @@
 
 brightnessctl -e4 -n2 set "$1"
 
+# noctalia shows its own brightness osd on every backlight change
+pgrep -x noctalia >/dev/null && exit 0
+
 PERCENT=$(brightnessctl -m | awk -F, '{print $4}' | tr -d '%')
 
 notify-send -i display-brightness-symbolic \
