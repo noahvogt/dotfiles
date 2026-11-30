@@ -28,11 +28,14 @@ font_family = "JetBrainsMono Nerd Font"
 # shows one dot per window like the waybar setup, and launcher and wallpaper
 # moved from the left to the right next to the control center. no media widget,
 # it overlapped the centered clock
-start = ["hypr-workspaces"]
+start = ["hypr-workspaces", "hypr-layout"]
 end = ["tray", "notifications", "clipboard", "vpn", "network", "bluetooth", "volume", "brightness", "battery", "launcher", "wallpaper", "control-center", "session"]
 
 [widget.hypr-workspaces]
 type = "noah/hypr-workspaces:workspaces"
+
+[widget.hypr-layout]
+type = "noah/hypr-workspaces:layout"
 
 [widget.vpn]
 type = "noah/vpn-status:vpn"

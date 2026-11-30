@@ -35,3 +35,8 @@ entry = "workspaces.luau"
   type = "color"
   label_key = "settings.empty_color.label"
   default = "#565f89"
+
+# icon of the active workspace's layout, click toggles master/monocle
+[[widget]]
+id = "layout"
+entry = "layout.luau"

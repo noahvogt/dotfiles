@@ -13,6 +13,9 @@ else
     hyprctl eval "hl.workspace_rule({ workspace = \"$WS_ID\", layout = \"master\" })" >/dev/null 2>&1
 fi
 
+# Update the layout widget of noctalia, which has no event for this change
+pgrep -x noctalia >/dev/null && noctalia msg plugin noah/hypr-workspaces:layout all refresh >/dev/null 2>&1
+
 # Signal the persistent layout script accurately (by pid file)
 PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/hypr_layout_persistent.pid"
 if [ -f "$PID_FILE" ]; then
