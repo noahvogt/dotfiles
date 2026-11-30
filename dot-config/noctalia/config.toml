@@ -49,3 +49,10 @@ vpn_status = "hidden"
 [osd.kinds]
 # no popup with the track name every time a new song starts
 media = false
+
+[lockscreen]
+# hyprlock (via hypridle) locks the session in both shells. noctalia's own lock
+# screen also reacts to `loginctl lock-session` and before suspend; when
+# hyprlock already holds the session lock, hyprland rejects noctalia's and
+# noctalia exits with a fatal wayland error, taking the bar with it
+enabled = false
