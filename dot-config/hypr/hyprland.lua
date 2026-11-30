@@ -61,7 +61,7 @@ hl.config({
         -- Set to true enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = false,
         allow_tearing = false,
-        layout = "master",
+        layout = "monocle",
         col = {
             active_border = "rgba(33ccffee)",
             inactive_border = "rgba(595959aa)",
