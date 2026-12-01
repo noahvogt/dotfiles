@@ -103,7 +103,11 @@ local function render()
           fontFamily = FONT,
           textAlign = "center",
         }),
-        ui.box({ height = 2, radius = 1, fill = if isActive then activeColor else nil }),
+        -- the column stretches the underline to its width anyway. without an
+        -- explicit width noctalia keeps the box at its last stretched width and
+        -- measures it at that, so a workspace never shrinks after its windows
+        -- close
+        ui.box({ width = 0, height = 2, radius = 1, fill = if isActive then activeColor else nil }),
       })
     )
   end
