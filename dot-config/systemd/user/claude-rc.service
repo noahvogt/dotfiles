@@ -1,0 +1,18 @@
+# Claude Code Remote Control server: start and use sessions in ~/dox/src from
+# claude.ai/code or the Claude app. Only enabled on machines that set
+# claude_remote_control_server=yes in norisa (/etc/norisa). The folder must be trusted
+# once by running `claude` in ~/dox/src, as this service has no terminal to ask on.
+
+[Unit]
+Description=Claude Code Remote Control server in ~/dox/src
+ConditionFileIsExecutable=%h/.local/bin/claude
+
+[Service]
+WorkingDirectory=%h/dox/src
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/bin/claude remote-control
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target
