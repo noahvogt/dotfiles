@@ -63,6 +63,12 @@ nmcli -t -f NAME connection show | grep -qx "$CONNECTION" ||
 served="pin-sha256:$(served_pin)" || error_msg "Could not read the certificate of $GATEWAY"
 
 stored=$(stored_pin)
+
+# fhnw-vpn-up always stores a pin, so a missing one means it could not be read,
+# typically for lack of privileges, and says nothing about a rotation
+[ -n "$stored" ] || [ "$check_only" -eq 0 ] ||
+    error_msg "Could not read the stored pin of '$CONNECTION'"
+
 if [ "$stored" = "$served" ]; then
     echo "The pin of $GATEWAY is unchanged, nothing to do"
     exit 0

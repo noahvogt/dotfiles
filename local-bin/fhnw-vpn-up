@@ -45,6 +45,12 @@ command -v ocma >/dev/null || error_msg "Could not find 'ocma' executable"
 command -v secret-tool >/dev/null || error_msg "Could not find 'secret-tool' executable"
 command -v openssl >/dev/null || error_msg "Could not find 'openssl' executable"
 
+# Checked before the login, which is otherwise wasted. Over SSH polkit usually
+# asks for authentication here, and there is no agent to answer it.
+nmcli -t -f PERMISSION,VALUE general permissions |
+    grep -qx 'org.freedesktop.NetworkManager.network-control:yes' ||
+    error_msg "Not allowed to control NetworkManager from this session, see polkit"
+
 nmcli -t -f NAME connection show | grep -qx "$CONNECTION" || create_connection
 
 username=$(secret-tool lookup service "$SECRET_SERVICE" type username)
