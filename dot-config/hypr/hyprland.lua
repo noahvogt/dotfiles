@@ -437,7 +437,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     hl.exec_cmd("xwaylandvideobridge")
     hl.exec_cmd("wlsunset -l 47 -L 8") -- 47 N, 8 E (Switzerland coordinates)
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- when the previous Hyprland died, systemd restarted the agent with no
+    -- compositor to connect to until it hit the start limit, which blocks a
+    -- plain start for this session too
+    hl.exec_cmd("systemctl --user reset-failed hyprpolkitagent; systemctl --user restart hyprpolkitagent")
 end)
 
 -- the headless monitor of remote-desktop-rdp -n gets a flat background, as
