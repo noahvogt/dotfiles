@@ -16,7 +16,7 @@ So the two repos depend on each other:
   usually needs a matching change in `norisa/norisa.sh` (package lists `MAIN_PKGS`,
   `AUR_PKGS`, `ARCH_PKGS`/`ARCH_AUR_PKGS`, or an `ensure_*` function). Say so, or make
   that change there too.
-* System-level config (`/etc`, systemd system units, pacman, doas, zram, earlyoom)
+* System-level config (`/etc`, systemd system units, pacman, sudo, zram, earlyoom)
   belongs in norisa; per-user config under `~` belongs here.
 
 ## Layout

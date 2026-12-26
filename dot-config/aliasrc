@@ -10,16 +10,16 @@ alias df='df -h'
 alias free='free -h'
 
 # basic system aliases
-alias p='doas pacman'
-alias sc='doas systemctl'
-alias sdn='shutdown now > /dev/null 2> /dev/null || doas /usr/bin/openrc-shutdown --poweroff now'
+alias p='sudo pacman'
+alias sc='sudo systemctl'
+alias sdn='shutdown now > /dev/null 2> /dev/null || sudo /usr/bin/openrc-shutdown --poweroff now'
 alias sus='systemctl suspend || loginctl suspend'
-alias re='reboot || doas openrc-shutdown --reboot now '
+alias re='reboot || sudo openrc-shutdown --reboot now '
 alias q='exit'
 alias ll='ls -l'
 alias la='ls -A'
 alias resource='source ${ZDOTDIR:-$HOME}/.zshrc'
-alias removeorphanedpkgs='pacman -Qtdq | doas pacman -Rns -'
+alias removeorphanedpkgs='pacman -Qtdq | sudo pacman -Rns -'
 
 # frequently used programs aliases
 alias r='ranger'
@@ -153,7 +153,7 @@ alias cb="sudo GNUPGHOME=$XDG_DATA_HOME/gnupg ccm64 s"
 alias rep="sudo GNUPGHOME=$XDG_DATA_HOME/gnupg makerepropkg -d"
 
 # uni specific
-alias fhu='doas umount -l /mnt/fhnwdata'
+alias fhu='sudo umount -l /mnt/fhnwdata'
 alias fhv='QT_QPA_PLATFORM=wayland ~/.local/share/oc-sso-venv/bin/openconnect-sso'
 
 # ai stuff
