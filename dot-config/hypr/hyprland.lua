@@ -9,6 +9,20 @@ hl.monitor({
     scale    = "auto",
 })
 
+hl.monitor({
+    output   = "desc:Lenovo Group Limited LEN D221 Wide",
+    mode     = "preferred",
+    position = "0x0",
+    scale    = "auto",
+})
+
+hl.monitor({
+    output   = "desc:AOC 2460G4",
+    mode     = "1920x1080@144",
+    position = "1680x0",
+    scale    = "auto",
+})
+
 local mainMod = "SUPER"
 
 --##################
